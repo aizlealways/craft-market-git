@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы — Craft Market{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Мои заказы</h1>
+
+{% if orders %}
+<table class="table align-middle">
+  <thead>
+    <tr><th>№</th><th>Дата</th><th>Статус</th><th>Сумма</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td>{{ order.pk }}</td>
+      <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ order.get_status_display }}</td>
+      <td class="text-nowrap">{{ order.total|floatformat:"-2g" }} ₽</td>
+      <td><a href="{% url 'orders:detail' order.pk %}">Подробнее</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="text-muted">У вас пока нет заказов. <a href="{% url 'catalog:list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

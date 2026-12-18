@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ №{{ order.pk }} — Craft Market{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Заказ №{{ order.pk }}</h1>
+<p class="text-muted">{{ order.created_at|date:"d.m.Y H:i" }} · Статус: <strong>{{ order.get_status_display }}</strong></p>
+
+<table class="table align-middle">
+  <thead>
+    <tr><th>Изделие</th><th>Цена</th><th>Количество</th><th>Сумма</th><th>Статус</th></tr>
+  </thead>
+  <tbody>
+    {% for item in order.items.all %}
+    <tr>
+      <td>{{ item.product_name }}</td>
+      <td class="text-nowrap">{{ item.price|floatformat:"-2g" }} ₽</td>
+      <td>{{ item.quantity }}</td>
+      <td class="text-nowrap">{{ item.total|floatformat:"-2g" }} ₽</td>
+      <td>{{ item.get_status_display }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th colspan="3" class="text-end">Итого:</th><th class="text-nowrap">{{ order.total|floatformat:"-2g" }} ₽</th><th></th></tr>
+  </tfoot>
+</table>
+
+<p>
+  <strong>Получатель:</strong> {{ order.full_name }}, {{ order.phone }}<br>
+  <strong>Адрес:</strong> {{ order.address }}
+  {% if order.comment %}<br><strong>Комментарий:</strong> {{ order.comment }}{% endif %}
+</p>
+
+{% if order.can_be_cancelled %}
+<form method="post" action="{% url 'orders:cancel' order.pk %}"
+      onsubmit="return confirm('Отменить заказ?');">
+  {% csrf_token %}
+  <button class="btn btn-outline-danger" type="submit">Отменить заказ</button>
+</form>
+{% endif %}
+
+<p class="mt-3"><a href="{% url 'orders:list' %}">← Все заказы</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+.product-card img,
+.product-placeholder {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.product-placeholder {
+  display: grid;
+  place-items: center;
+  background: #f1ece4;
+  color: #8a7f72;
+}
+
+.price {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.thumb {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}

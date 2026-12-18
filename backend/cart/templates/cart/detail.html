@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина — Craft Market{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Корзина</h1>
+
+{% if lines %}
+<table class="table align-middle">
+  <thead>
+    <tr><th>Изделие</th><th>Мастер</th><th>Цена</th><th style="width: 200px">Количество</th><th>Сумма</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for line in lines %}
+    <tr>
+      <td><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></td>
+      <td>{{ line.product.master.name }}</td>
+      <td class="text-nowrap">{{ line.product.price|floatformat:"-2g" }} ₽</td>
+      <td>
+        <form class="d-flex gap-2" method="post" action="{% url 'cart:add' line.product.pk %}">
+          {% csrf_token %}
+          <input class="form-control form-control-sm" type="number" name="quantity"
+                 value="{{ line.quantity }}" min="1" max="{{ line.product.stock }}">
+          <input type="hidden" name="replace" value="True">
+          <button class="btn btn-sm btn-outline-primary" type="submit">Обновить</button>
+        </form>
+      </td>
+      <td class="text-nowrap">{{ line.total|floatformat:"-2g" }} ₽</td>
+      <td>
+        <form method="post" action="{% url 'cart:remove' line.product.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th colspan="4" class="text-end">Итого:</th><th class="text-nowrap">{{ total|floatformat:"-2g" }} ₽</th><th></th></tr>
+  </tfoot>
+</table>
+
+<div class="text-end">
+  <a class="btn btn-primary" href="{% url 'orders:checkout' %}">Оформить заказ</a>
+</div>
+{% else %}
+  <p class="text-muted">Корзина пуста. <a href="{% url 'catalog:list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

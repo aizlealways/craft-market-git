@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Кабинет мастера — Craft Market{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Кабинет мастера: {{ request.master.name }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'workshop:items' %}">Позиции заказов</a>
+    <a class="btn btn-primary" href="{% url 'workshop:product_create' %}">Добавить изделие</a>
+  </div>
+</div>
+
+{% if products %}
+<table class="table align-middle">
+  <thead>
+    <tr><th>Изделие</th><th>Категория</th><th>Материал</th><th>Цена</th><th>Остаток</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.name }}</td>
+      <td>{{ product.category.name }}</td>
+      <td>{{ product.material.name }}</td>
+      <td class="text-nowrap">{{ product.price|floatformat:"-2g" }} ₽</td>
+      <td>{{ product.stock }}</td>
+      <td>
+        {% if product.is_active %}
+          <span class="badge text-bg-success">В каталоге</span>
+        {% else %}
+          <span class="badge text-bg-secondary">Скрыто</span>
+        {% endif %}
+      </td>
+      <td><a href="{% url 'workshop:product_edit' product.pk %}">Изменить</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="text-muted">У вас пока нет изделий.</p>
+{% endif %}
+{% endblock %}

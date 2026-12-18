@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Craft Market{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalog:list' %}">Каталог</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" class="img-fluid rounded product-photo" alt="{{ product.name }}">
+    {% else %}
+      <div class="product-placeholder rounded">Нет фото</div>
+    {% endif %}
+  </div>
+  <div class="col-md-7">
+    <h1 class="h3">{{ product.name }}</h1>
+    <p class="text-muted">
+      Мастер: {{ product.master.name }} · Категория: {{ product.category.name }} · Материал: {{ product.material.name }}
+    </p>
+    <p class="price fs-4">{{ product.price|floatformat:"-2g" }} ₽</p>
+    {% if product.stock > 0 %}
+      <p class="text-success">В наличии: {{ product.stock }} шт.</p>
+            <form class="d-flex gap-2 mb-3" style="max-width: 260px" method="post"
+            action="{% url 'cart:add' product.pk %}">
+        {% csrf_token %}
+        <input class="form-control" type="number" name="quantity" value="1"
+               min="1" max="{{ product.stock }}">
+        <button class="btn btn-primary text-nowrap" type="submit">В корзину</button>
+      </form>
+    {% else %}
+      <p class="text-danger">Нет в наличии</p>
+    {% endif %}
+    <p>{{ product.description|linebreaksbr }}</p>
+  </div>
+</div>
+{% endblock %}
